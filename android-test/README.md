@@ -27,7 +27,7 @@ It builds for 64-bit and 32-bit ARM and x86-64. rquickjs ships no Android bindin
 | Where | What it shows | Sandbox checks |
 |---|---|---|
 | Real phone | not run yet | |
-| Android 11 emulator, x86-64 | the app installs and runs; its timings mean little | all pass |
+| Android 11 and 15 emulators, x86-64 | the app installs and runs; on GitHub (Android 15) a whole large-game move takes 33 ms compiled, 9 ms with the reset | all pass |
 | 64-bit ARM server (GitHub) | the Android ARM build on real ARM hardware, without an Android system | all pass |
 | 32-bit ARM | builds only | |
 
