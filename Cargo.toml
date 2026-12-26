@@ -1,0 +1,15 @@
+[workspace]
+resolver = "3"
+members = ["crates/hmmm-engine", "crates/hmmm-cli"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+license = "GPL-3.0-only"
+repository = "https://github.com/stifflerus/hmmm"
+
+# A fresh JavaScript environment is created for every call, so an unoptimised
+# QuickJS makes debug builds and tests painfully slow.
+[profile.dev.package."*"]
+opt-level = 2

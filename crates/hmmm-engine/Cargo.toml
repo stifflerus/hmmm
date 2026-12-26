@@ -1,0 +1,26 @@
+[package]
+name = "hmmm-engine"
+description = "Runs turn-based board games and serves them to browsers on the local network"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "ws"] }
+getrandom = "0.3"
+qrcode = { version = "0.15", default-features = false, features = ["svg"] }
+rquickjs = "0.15"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+sha2 = "0.10"
+tokio = { version = "1", features = ["net", "rt-multi-thread", "sync", "time", "macros"] }
+zip = { version = "4", default-features = false, features = ["deflate"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+# rquickjs has no ready-made bindings for Android, so generate them there.
+[target.'cfg(target_os = "android")'.dependencies]
+rquickjs = { version = "0.15", features = ["bindgen"] }
