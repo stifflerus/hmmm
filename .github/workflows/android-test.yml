@@ -1,0 +1,58 @@
+# Builds android-test and runs it on an ARM server and in an Android emulator.
+name: Android test
+
+on:
+  pull_request:
+    paths: ["android-test/**", ".github/workflows/android-test.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+      - run: ANDROID_NDK_HOME="$ANDROID_NDK_LATEST_HOME" ./android-test/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android-test
+          path: |
+            android-test/out/hmmm-android-test.apk
+            android-test/out/cli/
+
+  # Real 64-bit ARM hardware, but a server running Linux, not a phone.
+  # The program is built for Android with its C library built in.
+  arm-server:
+    runs-on: ubuntu-24.04-arm
+    needs: build
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: android-test }
+      - run: |
+          chmod +x cli/arm64-v8a-static/hmmm-android-test
+          ./cli/arm64-v8a-static/hmmm-android-test
+
+  emulator:
+    runs-on: ubuntu-24.04
+    needs: build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: android-test, path: android-test/out }
+      - name: Allow hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Start the emulator
+        run: |
+          SDK="$ANDROID_HOME/cmdline-tools/latest/bin"
+          (yes || true) | "$SDK/sdkmanager" emulator platform-tools "system-images;android-35;default;x86_64" >/dev/null
+          echo no | "$SDK/avdmanager" create avd -n test -k "system-images;android-35;default;x86_64"
+          nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot >emulator.log 2>&1 &
+          timeout 300 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell \
+            'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 2; done'
+      - name: Run the app
+        run: ./android-test/run-app.sh
