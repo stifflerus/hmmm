@@ -25,11 +25,14 @@ build aarch64-linux-android aarch64-linux-android arm64-v8a
 build armv7-linux-androideabi armv7a-linux-androideabi armeabi-v7a
 build x86_64-linux-android x86_64-linux-android x86_64
 
-# A version that needs no Android system, for running on an ARM Linux machine.
-RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --bin hmmm-android-test \
-  --target aarch64-linux-android --target-dir target/static
-mkdir -p out/cli/arm64-v8a-static
-cp target/static/aarch64-linux-android/release/hmmm-android-test out/cli/arm64-v8a-static/
+if [ "${1:-}" = --static ]; then
+  # Also a version that needs no Android system, to run on an ARM Linux machine.
+  # Fails with NDK r30, whose own C library brings a conflicting copy of Rust.
+  RUSTFLAGS="-C target-feature=+crt-static" cargo build --release --bin hmmm-android-test \
+    --target aarch64-linux-android --target-dir target/static
+  mkdir -p out/cli/arm64-v8a-static
+  cp target/static/aarch64-linux-android/release/hmmm-android-test out/cli/arm64-v8a-static/
+fi
 
 [ -n "${ANDROID_HOME:-}" ] || { echo "ANDROID_HOME is not set, so no app was built"; exit 0; }
 TOOLS=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
