@@ -1,0 +1,27 @@
+[package]
+name = "hmmm-android-test"
+version = "0.0.0"
+edition = "2021"
+license = "GPL-3.0-only"
+publish = false
+description = "Checks that Rust with embedded QuickJS runs on Android, and how fast"
+
+# Its own workspace, so the engine's workspace never builds it.
+[workspace]
+
+[lib]
+name = "hmmm_android_test"
+crate-type = ["rlib", "cdylib"]
+
+[dependencies]
+# "allocator" is only for the template experiment.
+rquickjs = { version = "0.15", features = ["allocator"] }
+
+# rquickjs ships no ready-made bindings for Android, so generate them.
+[target.'cfg(target_os = "android")'.dependencies]
+rquickjs = { version = "0.15", features = ["allocator", "bindgen"] }
+jni = "0.21"
+
+[profile.release]
+lto = true
+codegen-units = 1
