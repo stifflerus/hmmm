@@ -38,7 +38,8 @@ javac --release 11 -cp "$PLATFORM" -d out/classes $(find app/java -name '*.java'
 "$TOOLS/d8" --release --min-api $API --lib "$PLATFORM" --output out/apk $(find out/classes -name '*.class')
 "$TOOLS/aapt2" link --manifest app/AndroidManifest.xml -I "$PLATFORM" \
   --min-sdk-version $API --target-sdk-version 35 -o out/app.zip
-(cd out/apk && zip -qr ../app.zip classes.dex lib)
+# The libraries are stored uncompressed, because Android loads them straight from the APK.
+(cd out/apk && zip -q ../app.zip classes.dex && zip -q0r ../app.zip lib)
 "$TOOLS/zipalign" -f -P 16 4 out/app.zip out/aligned.apk
 
 # A throwaway key: enough to install the test on your own phone.
