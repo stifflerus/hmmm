@@ -1,0 +1,39 @@
+body { margin: 0; min-height: 100vh; background: #17613f; color: #fff;
+  font: 1.1rem/1.4 system-ui, sans-serif; }
+p { margin: .4rem 0; }
+button { font: inherit; }
+
+.phone, .board { max-width: 40rem; margin: 0 auto; padding: 1rem; text-align: center; }
+.board { max-width: 60rem; font-size: 1.6rem; }
+
+.status { font-size: 1.4em; font-weight: 700; }
+.status.active { color: #ffe27a; }
+.last { min-height: 1.4em; color: #cfe6da; }
+
+.cards { display: flex; justify-content: center; gap: 1rem; margin: .8rem 0; }
+.card { display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  width: 4.2rem; height: 6rem; padding: 0; border: 0; border-radius: .6rem;
+  background: #fff; color: #16161a; box-shadow: 0 2px 5px #0006; line-height: 1.1; }
+.board .card { width: 8rem; height: 11.5rem; font-size: 1.6em; }
+.card b { font-size: 1.5rem; }
+.card span { font-size: 1.8rem; }
+.board .card b, .board .card span { font-size: 1.2em; }
+.card.hearts, .card.diamonds { color: #c01722; }
+.card.back { background: repeating-linear-gradient(45deg, #2c3e8f 0 6px, #3b50b0 6px 12px); color: #fff; }
+
+.suit { display: inline-block; min-width: 1.6em; border-radius: .3em; background: #fff; color: #16161a; }
+.suit.hearts, .suit.diamonds { color: #c01722; }
+
+.players { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; margin: 1rem 0; padding: 0; list-style: none; }
+.players li { padding: .2rem .8rem; border-radius: 1rem; background: #0f4a2f; }
+.players .current { background: #ffe27a; color: #16161a; }
+
+.actions { display: flex; justify-content: center; gap: .6rem; min-height: 3.2rem; }
+.actions button { min-width: 3.2rem; padding: .5rem 1.1rem; border: 0; border-radius: .6rem; background: #ffe27a; color: #16161a; font-weight: 700; }
+.actions button:disabled { background: #0f4a2f; color: #a9c9b8; }
+.actions .suit { background: none; font-size: 1.5rem; }
+
+.hand { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1rem; }
+.hand .card { cursor: pointer; }
+.hand .card:disabled { opacity: .55; cursor: default; }
+.hand .card:not(:disabled) { outline: 3px solid #ffe27a; }

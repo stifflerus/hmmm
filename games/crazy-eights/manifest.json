@@ -1,0 +1,7 @@
+{
+  "hmmm": 1,
+  "name": "Crazy Eights",
+  "version": "1.0.0",
+  "players": { "min": 2, "max": 7 },
+  "board": true
+}
