@@ -19,3 +19,27 @@ rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-and
 ./build.sh
 ./run-app.sh   # optional: installs and runs it over USB, or in an emulator
 ```
+
+## Results (26 December 2026)
+
+It builds for 64-bit and 32-bit ARM and x86-64. rquickjs ships no Android bindings, so it needs its `bindgen` feature there.
+
+| Where | What it shows | Sandbox checks |
+|---|---|---|
+| Real phone | not run yet | |
+| Android 11 emulator, x86-64 | the app installs and runs; its timings mean little | all pass |
+| 64-bit ARM server (GitHub) | the Android ARM build on real ARM hardware, without an Android system | all pass |
+| 32-bit ARM | builds only | |
+
+Typical time for one whole move, which is one `update` and six views:
+
+| | Crazy Eights, cloud x86 | Crazy Eights, ARM server | Large game, cloud x86 | Large game, ARM server |
+|---|---|---|---|---|
+| Load from source for each call | 2.2 ms | 2.3 ms | 126 ms | 172 ms |
+| Compile once, new environment for each call | 1.2 ms | 1.4 ms | 25 ms | 30 ms |
+| Compile once, one environment for all views | 0.6 ms | 0.7 ms | 12 ms | 14 ms |
+| Load once, reset memory before each call | 0.3 ms | 0.4 ms | 8 ms | 10 ms |
+
+The last row is an experiment (`src/template.rs`). QuickJS memory only works at its original address, so one loaded copy can serve one call at a time.
+
+Crazy Eights played out identically everywhere. `Math.sin`, `Math.pow` and similar did not: glibc, Android on x86 and Android on ARM each gave slightly different results. A replay of a game that uses them could differ between devices.
